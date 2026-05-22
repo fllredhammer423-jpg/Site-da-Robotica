@@ -509,7 +509,8 @@ async function save(){
   // backup local no navegador, caso a Raspberry esteja desligada
   localStorage.setItem("redhammer_backup", conteudo);
 
-  try {
+  try 
+  {
     const resp = await fetch("/api/salvar", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
