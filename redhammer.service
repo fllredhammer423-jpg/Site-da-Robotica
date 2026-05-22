@@ -1,0 +1,12 @@
+[Unit]
+Description=RedHammer App Flask
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/redhammer_raspberry
+ExecStart=/home/pi/redhammer_raspberry/venv/bin/python /home/pi/redhammer_raspberry/app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

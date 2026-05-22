@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP RedHammer</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: white;
+  display: flex;
+}
+
+#menu {
+  width: 240px;
+  background: #1c1c1c;
+  height: 100vh;
+  padding: 10px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+}
+
+#menu h2 { text-align:center; color:red; }
+
+#menu button {
+  width: 100%;
+  margin:5px 0;
+  padding:10px;
+  background:#333;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius: 6px;
+}
+
+#content {
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.section { display:none; }
+.active { display:block; }
+
+.box {
+  background:#1c1c1c;
+  padding:10px;
+  margin:10px 0;
+  border-radius:8px;
+}
+
+.box-content p { margin: 6px 0; }
+
+input, textarea {
+  width:90%;
+  margin:5px;
+  padding:8px;
+  background:#222;
+  color:white;
+  border:1px solid #444;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+textarea { min-height: 70px; }
+
+button {
+  margin:5px;
+  padding:8px 10px;
+  background:red;
+  color:white;
+  border:none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+img {
+  max-width:220px;
+  max-height:220px;
+  object-fit:contain;
+  display:block;
+  margin-top:10px;
+  border-radius: 6px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  border:1px solid #444;
+  padding:5px;
+}
+
+li {
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.status {
+  font-size: 12px;
+  background: #2b2b2b;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+.ok { color: #79ff79; }
+.erro { color: #ff8c8c; }
+
+@media (max-width: 800px) {
+  body { flex-direction: column; }
+  #menu { width: 100%; height: auto; position: static; }
+  #content { min-height: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+<h2>RedHammer</h2>
+<button onclick="show('inv')">Inovação</button>
+<button onclick="show('robot')">Robô</button>
+<button onclick="show('diario')">Diário</button>
+<button onclick="show('notas')">Notas</button>
+<button onclick="show('especialistas')">Especialistas</button>
+<button onclick="show('timer')">Cronômetro</button>
+<div class="status">
+  Banco local: <span id="dbStatus">carregando...</span><br>
+  Caminho de envio: <code>/api/salvar</code>
+</div>
+</div>
+
+<div id="content">
+
+<!-- INOVAÇÃO -->
+<div id="inv" class="section active">
+<h2>Projeto de Inovação</h2>
+
+<h3>Ideias</h3>
+<input id="ideaTitle" placeholder="Título">
+<textarea id="ideaDesc" placeholder="Descrição da ideia"></textarea>
+<button onclick="addItem('ideas', false, this)">Adicionar</button>
+<div id="ideas"></div>
+
+<h3>Checklist melhorias</h3>
+<input id="invCheck" placeholder="Melhoria">
+<button onclick="addChecklist('invChecklist')">Adicionar</button>
+<ul id="invChecklist"></ul>
+
+<h3>Especialistas</h3>
+<input id="invEspNome" placeholder="Nome">
+<input id="invEspProf" placeholder="Profissão">
+<button onclick="addItem('invEspList', false, this)">Adicionar</button>
+<div id="invEspList"></div>
+
+<h3>Projeto definitivo</h3>
+<input id="projNome" placeholder="Nome do projeto">
+<textarea id="projDesc" placeholder="Descrição do projeto"></textarea>
+<input type="file" id="projImg" accept="image/*">
+<button onclick="addItem('projList', true, this)">Adicionar</button>
+<div id="projList"></div>
+</div>
+
+<!-- ROBÔ -->
+<div id="robot" class="section">
+<h2>Robô</h2>
+
+<input id="robotImg" type="file" accept="image/*">
+<button onclick="addItem('robotFotos', true, this)">Adicionar foto</button>
+<div id="robotFotos"></div>
+
+<h3>Checklist tarefas</h3>
+<input id="robotCheck" placeholder="Tarefa">
+<button onclick="addChecklist('robotChecklist')">Adicionar</button>
+<ul id="robotChecklist"></ul>
+
+<h3>Garras</h3>
+<input id="garraNome" placeholder="Nome da garra">
+<textarea id="garraDesc" placeholder="Descrição"></textarea>
+<input type="file" id="garraImg" accept="image/*">
+<button onclick="addItem('garraList', true, this)">Adicionar</button>
+<div id="garraList"></div>
+
+<h3>Estratégia</h3>
+<textarea id="strategyDesc" placeholder="Estratégia"></textarea>
+<input type="file" id="strategyImg" accept="image/*">
+<button onclick="addItem('strategyList', true, this)">Adicionar</button>
+<div id="strategyList"></div>
+
+<h3>Melhorias</h3>
+<input id="robotImprove" placeholder="Melhoria">
+<button onclick="addChecklist('robotImproveList')">Adicionar</button>
+<ul id="robotImproveList"></ul>
+</div>
+
+<!-- DIÁRIO -->
+<div id="diario" class="section">
+<h2>Diário</h2>
+
+<h3>Registro</h3>
+<input type="date" id="diaData">
+<textarea id="diaDesc" placeholder="O que aconteceu hoje?"></textarea>
+<input type="file" id="diaImg" accept="image/*">
+<button onclick="addItem('diaList', true, this)">Adicionar</button>
+<div id="diaList"></div>
+
+<h3>Tarefas</h3>
+<input id="taskDesc" placeholder="Descrição da tarefa">
+<input type="date" id="taskDate">
+<button onclick="addChecklist('taskList')">Adicionar</button>
+<ul id="taskList"></ul>
+
+<h3>Reuniões equipes</h3>
+<input type="date" id="teamDate">
+<input id="teamName" placeholder="Nome da equipe">
+<input type="file" id="teamImg" accept="image/*">
+<button onclick="addItem('teamList', true, this)">Adicionar</button>
+<div id="teamList"></div>
+
+<h3>Reuniões especialistas</h3>
+<input type="date" id="espDate">
+<input id="espName" placeholder="Nome">
+<input id="espProf" placeholder="Profissão">
+<input type="file" id="espImg" accept="image/*">
+<button onclick="addItem('espMeetList', true, this)">Adicionar</button>
+<div id="espMeetList"></div>
+</div>
+
+<!-- NOTAS -->
+<div id="notas" class="section">
+<h2>Notas</h2>
+<textarea id="notaText" placeholder="Digite sua nota"></textarea>
+<input type="file" id="notaImg" accept="image/*">
+<button onclick="addItem('notaList', true, this)">Adicionar</button>
+<div id="notaList"></div>
+</div>
+
+<!-- ESPECIALISTAS -->
+<div id="especialistas" class="section">
+<h2>Especialistas</h2>
+
+<input id="espN" placeholder="Nome">
+<input id="espP" placeholder="Profissão">
+<input type="date" id="espD">
+<textarea id="espFala" placeholder="O que o especialista falou?"></textarea>
+<textarea id="espAplicar" placeholder="Como aplicar no projeto?"></textarea>
+<input type="file" id="espFoto" accept="image/*">
+<button onclick="addItem('espList', true, this)">Adicionar</button>
+
+<div id="espList"></div>
+</div>
+
+<!-- CRONÔMETRO -->
+<div id="timer" class="section">
+<h2>Cronômetro</h2>
+
+<h1 id="time">0.0</h1>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Reset</button>
+<button onclick="lap()">Volta</button>
+<button onclick="saveTest()">Salvar teste</button>
+
+<ul id="laps"></ul>
+
+<h3>Histórico</h3>
+<table id="table">
+<tr><th>Teste</th><th>Voltas</th><th>Ação</th></tr>
+</table>
+</div>
+
+</div>
+
+<script>
+/*
+  Este arquivo agora salva no banco local da Raspberry.
+  Caminho usado pelo site:
+  POST /api/salvar   -> envia o conteúdo atual para o SQLite
+  GET  /api/carregar -> carrega o último conteúdo salvo
+*/
+
+/* NAV */
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ESCAPAR TEXTO PARA EVITAR HTML QUEBRADO */
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+/* IMAGEM: converte imagem para base64 para poder ficar salva no banco */
+function getImg(input){
+  return new Promise((resolve) => {
+    let f = input.files && input.files[0];
+    if(!f) return resolve("");
+
+    let reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(f);
+  });
+}
+
+/* ADD ITEM */
+async function addItem(id, img=false, btn=null){
+  let target = document.getElementById(id);
+  let section = btn ? btn.closest('.section') : target.closest('.section');
+
+  let div = document.createElement('div');
+  div.className = "box";
+
+  let html = "";
+
+  section.querySelectorAll("input, textarea").forEach(i=>{
+    if(i.type === "file") return;
+    if(i.value){
+      let label = i.placeholder || i.id || "Campo";
+      html += `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(i.value)}</p>`;
+      i.value = "";
+    }
+  });
+
+  if(img){
+    let inputs = section.querySelectorAll("input[type=file]");
+    for (const inp of inputs) {
+      let url = await getImg(inp);
+      if(url) {
+        html += `<img src="${url}" alt="Imagem enviada">`;
+        inp.value = "";
+      }
+    }
+  }
+
+  if(!html.trim()){
+    alert("Digite alguma informação ou selecione uma imagem antes de adicionar.");
+    return;
+  }
+
+  div.innerHTML = `
+    <div class="box-content">${html}</div>
+    <button onclick="edit(this)">Editar</button>
+    <button onclick="removeBox(this)">Apagar</button>
+  `;
+
+  target.appendChild(div);
+  save();
+}
+
+/* CHECKLIST */
+function addChecklist(id){
+  const inputMap = {
+    invChecklist: "invCheck",
+    robotChecklist: "robotCheck",
+    robotImproveList: "robotImprove",
+    taskList: "taskDesc"
+  };
+
+  let inputId = inputMap[id];
+  let input = document.getElementById(inputId);
+  if(!input || !input.value.trim()){
+    alert("Digite uma informação antes de adicionar.");
+    return;
+  }
+
+  let text = input.value.trim();
+
+  if(id === "taskList"){
+    const taskDate = document.getElementById("taskDate");
+    if(taskDate && taskDate.value){
+      text += " - prazo: " + taskDate.value;
+      taskDate.value = "";
+    }
+  }
+
+  let li = document.createElement('li');
+  li.innerHTML = `${escapeHtml(text)} <button onclick="removeChecklistItem(event, this)">X</button>`;
+  li.onclick = () => {
+    li.style.textDecoration = li.style.textDecoration === "line-through" ? "none" : "line-through";
+    save();
+  };
+
+  input.value = "";
+  document.getElementById(id).appendChild(li);
+  save();
+}
+
+function removeChecklistItem(event, btn){
+  event.stopPropagation();
+  btn.parentElement.remove();
+  save();
+}
+
+function removeBox(btn){
+  btn.parentElement.remove();
+  save();
+}
+
+/* EDITAR */
+function edit(btn){
+  let div = btn.parentElement;
+  let content = div.querySelector(".box-content");
+  let oldText = content ? content.innerText : div.innerText;
+  let text = prompt("Editar:", oldText);
+
+  if(text !== null && content){
+    content.innerHTML = `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>`;
+    save();
+  }
+}
+
+/* CRONÔMETRO */
+let startTime=0, acc=0, run=false, lapsData=[], testCount=0;
+
+function start(){
+  if(!run){
+    startTime=Date.now();
+    run=true;
+    loop();
+  }
+}
+
+function pause(){
+  if(run){
+    acc+=Date.now()-startTime;
+    run=false;
+  }
+}
+
+function reset(){
+  acc=0;
+  run=false;
+  const timeEl = document.getElementById("time");
+  const lapsEl = document.getElementById("laps");
+  if(timeEl) timeEl.innerText="0.0";
+  if(lapsEl) lapsEl.innerHTML="";
+  lapsData=[];
+  save();
+}
+
+function loop(){
+  if(!run) return;
+  let t=(acc+(Date.now()-startTime))/1000;
+  const timeEl = document.getElementById("time");
+  if(timeEl) timeEl.innerText=t.toFixed(1);
+  setTimeout(loop,100);
+}
+
+function lap(){
+  const timeEl = document.getElementById("time");
+  const lapsEl = document.getElementById("laps");
+  if(!timeEl || !lapsEl) return;
+
+  let t=timeEl.innerText;
+  lapsData.push(t);
+  let li=document.createElement('li');
+  li.innerText=t;
+  lapsEl.appendChild(li);
+  save();
+}
+
+function saveTest(){
+  const table = document.getElementById("table");
+  const lapsEl = document.getElementById("laps");
+  if(!table) return;
+
+  testCount++;
+  let tr=document.createElement('tr');
+
+  tr.innerHTML=`
+    <td>Teste ${testCount}</td>
+    <td>${escapeHtml(lapsData.join(", "))}</td>
+    <td><button onclick="this.parentElement.parentElement.remove(); save();">X</button></td>
+  `;
+
+  table.appendChild(tr);
+  lapsData=[];
+  if(lapsEl) lapsEl.innerHTML="";
+  save();
+}
+
+/* SALVAR NO BANCO LOCAL */
+async function save(){
+  const status = document.getElementById("dbStatus");
+  const content = document.getElementById("content");
+
+  if(!content) return;
+
+  const conteudo = content.innerHTML;
+
+  // backup local no navegador, caso a Raspberry esteja desligada
+  localStorage.setItem("redhammer_backup", conteudo);
+
+  try {
+    const resp = await fetch("/api/salvar", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({conteudo})
+    });
+
+    if(!resp.ok) throw new Error("Erro HTTP " + resp.status);
+
+    if(status) {
+      status.innerText = "salvo na Raspberry";
+      status.className = "ok";
+    }
+  } catch (e) {
+    if(status) {
+      status.innerText = "sem conexão; salvo só no navegador";
+      status.className = "erro";
+    }
+  }
+}
+
+/* CARREGAR DO BANCO LOCAL */
+async function loadData(){
+  const status = document.getElementById("dbStatus");
+  const content = document.getElementById("content");
+
+  try {
+    const resp = await fetch("/api/carregar");
+    const data = await resp.json();
+
+    if(data && data.conteudo){
+      content.innerHTML = data.conteudo;
+      if(status) {
+        status.innerText = "dados carregados do banco";
+        status.className = "ok";
+      }
+    } else {
+      let backup = localStorage.getItem("redhammer_backup");
+      if(backup) content.innerHTML = backup;
+      if(status) status.innerText = "banco vazio";
+    }
+  } catch (e) {
+    let backup = localStorage.getItem("redhammer_backup");
+    if(backup) content.innerHTML = backup;
+    if(status) {
+      status.innerText = "sem conexão com o banco";
+      status.className = "erro";
+    }
+  }
+
+  const table = document.getElementById("table");
+  if(table){
+    testCount = Math.max(0, table.querySelectorAll("tr").length - 1);
+  }
+}
+
+window.addEventListener("load", loadData);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS site_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conteudo TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+);
