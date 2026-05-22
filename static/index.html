@@ -519,7 +519,8 @@ async function save(){
 
     if(!resp.ok) throw new Error("Erro HTTP " + resp.status);
 
-    if(status) {
+    if(status) 
+    {
       status.innerText = "salvo na Raspberry";
       status.className = "ok";
     }
